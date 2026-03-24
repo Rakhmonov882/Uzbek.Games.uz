@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>O‘zbekcha O‘yinlar Portal</title>
+<style>
+  :root {
+    --bg: #07080d;
+    --bg2: #0d1117;
+    --card: rgba(18, 22, 33, 0.82);
+    --card2: rgba(35, 39, 54, 0.76);
+    --text: #edf2ff;
+    --muted: #9aa4b2;
+    --accent: #8b5cf6;
+    --accent2: #22c55e;
+    --accent3: #06b6d4;
+    --line: rgba(255,255,255,0.08);
+    --shadow: 0 18px 50px rgba(0,0,0,0.45);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at top left, rgba(139,92,246,0.18), transparent 30%),
+      radial-gradient(circle at top right, rgba(6,182,212,0.14), transparent 28%),
+      radial-gradient(circle at bottom left, rgba(34,197,94,0.10), transparent 24%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    min-height: 100vh;
+  }
+
+  .wrap {
+    width: min(1400px, 96vw);
+    margin: 0 auto;
+    padding-bottom: 40px;
+  }
+
+  header {
+    position: relative;
+    overflow: hidden;
+    padding: 34px 20px 26px;
+    margin: 18px 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(18,22,33,0.92), rgba(8,10,16,0.92));
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+  }
+
+  header::before,
+  header::after {
+    content: "";
+    position: absolute;
+    inset: auto;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    filter: blur(35px);
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  header::before { background: #8b5cf6; top: -110px; right: -70px; }
+  header::after { background: #06b6d4; bottom: -120px; left: -80px; }
+
+  .title {
+    margin: 0;
+    text-align: center;
+    font-size: clamp(2rem, 3vw, 3.5rem);
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    margin: 12px auto 0;
+    max-width: 760px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1.4fr auto;
+    gap: 14px;
+    align-items: center;
+    margin: 18px 0 18px;
+  }
+
+  .search {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(15, 18, 28, 0.9);
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+  }
+
+  .search::placeholder { color: #7f8aa3; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .chip,
+  .mode-btn {
+    border: 1px solid var(--line);
+    background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+    color: var(--text);
+    padding: 11px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .chip:hover,
+  .mode-btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.18); }
+
+  .chip.active {
+    background: linear-gradient(135deg, rgba(139,92,246,0.95), rgba(6,182,212,0.9));
+    color: white;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+    margin-top: 18px;
+  }
+
+  .game-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: linear-gradient(180deg, var(--card), var(--card2));
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  .game-media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #0a0f18;
+  }
+
+  .game-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(1.08) contrast(1.04);
+    transform: scale(1.01);
+  }
+
+  .play-badge {
+    position: absolute;
+    inset: auto auto 12px 12px;
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.14);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .video-wrap {
+    position: relative;
+    background: #06080c;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .video-wrap iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    display: block;
+    background: #050608;
+  }
+
+  .content {
+    padding: 15px 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .topline {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .name {
+    margin: 0;
+    font-size: 1.12rem;
+    line-height: 1.3;
+  }
+
+  .tag {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    color: #d6ddff;
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .desc {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.93rem;
+    line-height: 1.55;
+    min-height: 72px;
+  }
+
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .shots img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: #121622;
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .stars {
+    color: #f6c453;
+    letter-spacing: 1px;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .play-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    color: white;
+    font-weight: 800;
+    text-decoration: none;
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+
+  .play-link:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+  .note {
+    color: #8d97aa;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    margin-top: 2px;
+  }
+
+  .footer-space { height: 24px; }
+
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .toolbar { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; }
+    header { border-radius: 22px; }
+    .shots img { height: 92px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 class="title">O‘zbekcha O‘yinlar Portal</h1>
+      <p class="subtitle">
+        O'zbekcha o'yinlar toplami. Bu yerda hamma o'zbekcha o'yinlar bor !
+        Yuklang, o'ynang va zavqlaning !
+      </p>
+    </header>
+
+    <div class="toolbar">
+      <input id="searchBox" class="search" type="text" placeholder="O‘yin nomini yozib qidiring..." />
+      <div class="controls" id="categoryBar"></div>
+    </div>
+
+    <div class="grid" id="gamesGrid"></div>
+
+    <div class="footer-space"></div>
+  </div>
+
+<script>
+  const games = [
+    {
+      title: "Uz Parking Underground",
+      category: "Avto",
+      desc: "O‘zbekcha parking o‘yini, avtomobil boshqaruvi va underground uslubidagi sahnalar bilan.",
+      videoId: "JQ2EOI4htx0",
+      playLink: "https://play.google.com/store/apps/details?id=com.tisoft.uzparkingunderground",
+      thumb: "https://avatars.mds.yandex.net/i?id=8c2fcfe1a3063fe9f9d02d07ec190bce1243dddc-4032649-images-thumbs&n=13",
+      shots: ["https://image.winudf.com/v2/image1/Y29tLnRpc29mdC51enBhcmtpbmd1bmRlcmdyb3VuZF9zY3JlZW5fN18xNjgwNDg0MTA2XzAyNQ/screen-5.jpg?fakeurl=1&type=.jpg", "https://image.winudf.com/v2/image1/Y29tLnRpc29mdC51enBhcmtpbmd1bmRlcmdyb3VuZF9zY3JlZW5fNV8xNjgwNDg0MTA1XzAzMw/screen-3.jpg?fakeurl=1&type=.jpg"]
+    },
+    {
+      title: "AvtoSpeed O'zbek Car Parking",
+      category: "Avto",
+      desc: "O‘zbekistondagi avtomobil va parking uslubiga yaqin onlayn car parking o‘yini.",
+      videoId: "Ehq8tBRCjgU",
+      playLink: "https://play.google.com/store/apps/details?id=com.beckseven.AvtoSpeed",
+      thumb: "https://play-lh.googleusercontent.com/XVNoQmXEK3yiMbUuWbq7sfo4xko4MbrpgOycOd0JwOzCnpTPnr84_BspFGGbi5YPyDGU=w526-h296-rw",
+      shots: ["https://img.utdstc.com/screen/e97/f06/e97f066860d1670422a5c1c7a3f76717fb5b46610bff208dfff748557933c075:600", "https://play-lh.googleusercontent.com/632gnEIJH-mdhiisK7VgEbzOCAdQ_SnQzJTN0mT7yg6XOu1FHcA5rH4JnM2jPW2dbog=w526-h296-rw"]
+    },
+    {
+      title: "Shumtaka: O'zbekcha o'yin",
+      category: "Runner",
+      desc: "O‘zbekcha mavzudagi yugurish o‘yini, kulgili va tezkor sahnalar bilan.",
+      videoId: "YThuMme13Xo",
+      playLink: "https://play.google.com/store/apps/details?id=com.Marvarid.Shumtaka",
+      thumb: "https://img.youtube.com/vi/YThuMme13Xo/hqdefault.jpg",
+      shots: ["https://i.ytimg.com/vi/xV7LQHKzrYM/maxresdefault.jpg", "https://play-lh.googleusercontent.com/rA5NaSvDmZnwDoC43n7daSOs1OheyD4oGsx7S9BcVtuRJp7fIWoUZ3ygZOQsjjL-p5I"]
+    },
+    {
+      title: "SNG Traffic Racing",
+      category: "Avto",
+      desc: "Trafik orasida tezlik, yo‘l va mashina boshqaruvi asosidagi racing o‘yini.",
+      videoId: "-uXSFh1A99s",
+      playLink: "https://play.google.com/store/apps/details?id=com.tisoft.uztrafficracing2",
+      thumb: "https://cdn.aptoide.com/imgs/2/0/6/206e5cf734b5cdc0ea326895367c98b0_fgraphic.png",
+      shots: ["https://play-lh.googleusercontent.com/57JuVbcnVUh7bo80dfFoGVxIfOZm-HGxBuAmLI7aI9oc4CNHBc2UtsESaxZ3m1sa6g=w526-h296-rw", "https://play-lh.googleusercontent.com/Q8MDasKI4Zhfmhu75PtztimxN-T3q8vmiOa_RT-_DwmV7SY-wcoXC4L1e9ev9QddcQ=w526-h296-rw"]
+    },
+    {
+      title: "SNG AUTODROM",
+      category: "Avto",
+      desc: "O‘zbek avtomobil uslubiga yaqin autodrom va haydash elementlari bilan.",
+      videoId: "3JoroAaHZ-Q",
+      playLink: "https://play.google.com/store/apps/details?id=com.sevenwolf.pdd",
+      thumb: "https://play-lh.googleusercontent.com/lluZ1e24_pqIly9di2f57Mm_QGqBWsFFMSAYor2XyNlbxU4KZ6fTZjLYRBL1LE0148MFWMS_SCn_kMr_I1EOsQ=w526-h296-rw",
+      shots: ["https://play-lh.googleusercontent.com/ESX8E2B_M8CL7P2BtjuGuiKLvjKVPVF3rv3wiFtu20LSmYA7iIPYchwY2dLb80J4PjUg0JhLrqtCr2QahrdAMYo=w526-h296-rw", "https://image.winudf.com/v2/image1/Y29tLnNldmVud29sZi5wZGRfc2NyZWVuXzRfMTc1NzUxMDk5MF8wMTk/screen-4.jpg?fakeurl=1&type=.jpg"]
+    },
+    {
+      title: "SNG REAL RACING",
+      category: "Avto",
+      desc: "Ko‘p mashinali poyga, yuqori tezlik va real racing kayfiyati uchun.",
+      videoId: "xwkNg1IHNFk",
+      playLink: "https://play.google.com/store/apps/details?id=com.sevenwolf.sngracing",
+      thumb: "https://img.tapimg.net/market/images/922f4ed2dd919eabeb83f0a633990aea.png?imageView2/0/w/1080/h/608/format/jpg/interlace/1/ignore-error/1&t=1",
+      shots: ["https://play-lh.googleusercontent.com/M5uJzcR0iVnwzRVb-N1fTKsyuIjF_If3y70fs8EnlY-gSiIyWzVyAkbZl1bkFrsJpQ=w526-h296-rw", "https://play-lh.googleusercontent.com/kzyM5YUKkcKeboysud1U29OXbM6ovxqIDfyJShepSzZi9W_CThNzboHdH5tF2DnzAg=w526-h296-rw"]
+    },
+    {
+      title: "SO'Z O'YINI",
+      category: "So'z",
+      desc: "O‘zbek tilidagi so‘z topish o‘yini, miyani charxlaydigan bosqichlar bilan.",
+      videoId: "m-hYx7FFMBE?feature=share",
+      playLink: "https://play.google.com/store/apps/details?id=com.uzprog.wg",
+      thumb: "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/84/33/88/8433886c-a7a3-7817-b75e-d2d8c7a2b7e3/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/1200x630wa.png",
+      shots: ["https://play-lh.googleusercontent.com/EuXmNjTOm9PE_ss8_NFEh2V72esAY5vWg00a_O--9VtukVX8YHD_g3ggK6xsPYg7sw", "https://play-lh.googleusercontent.com/NALIFvMIbH4J3IlT_StUl6GsQncJVzWnR8QJR-eehW8S3PPKsFwDpNWvyhVNy1CC4sQ"]
+    },
+    {
+      title: "SO'Z O'YINI 2",
+      category: "So'z",
+      desc: "Ikkinchi versiya: bosqichma-bosqich so‘z topish, xilma-xil mavzular va rejimlar.",
+      videoId: "n4xQKBtdN40?feature=share",
+      playLink: "https://play.google.com/store/apps/details?id=com.uzprog.wg2",
+      thumb: "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/93/1e/51/931e5163-6c76-0eeb-dce0-63f4fda575aa/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/1200x630wa.png",
+      shots: ["https://play-lh.googleusercontent.com/p5fJD5jm-VcGefzVFST9a8dW8HjQOmjAAvK82BSHhI_wNgyOR-Lz_fUCcGCDduhY-bpV", "https://cdn.aptoide.com/imgs/4/e/c/4ec9c17b5e602c8e8fff1e532ffbec62_screen.jpg"]
+    },
+    {
+      title: "SO'Z O'YINI 2026",
+      category: "So'z",
+      desc: "O‘zbek, lotin, ingliz va rus tillari bilan ishlaydigan so‘z o‘yini.",
+      videoId: "h1_rzbw-Ts8",
+      playLink: "https://play.google.com/store/apps/details?id=com.uzprog.wg3",
+      thumb: "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c4/2a/89/c42a8983-4265-843d-8bb6-bb6089c009d6/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/1200x630wa.jpg",
+      shots: ["https://play-lh.googleusercontent.com/6jQbBtC2UpHSZOpMvT9yytk9PIlVZRvy-a1bhRLAjzoP68Q5BFN5TVkViYVzdGjX_kE=w526-h296-rw", "https://play-lh.googleusercontent.com/a__692-RVbLld1drUpfZc7GYAEZvtAm4iBH-V057uo_YI4-jOM2Aq65B3McbmpaPuQ=w526-h296-rw"]
+    },
+    {
+      title: "So'zni top. O'zbekcha o'yin",
+      category: "So'z",
+      desc: "Harflarni bog‘lab yashirin so‘zlarni topish kerak bo‘lgan o‘yin.",
+      videoId: "WrrZpOKeEF8?feature=share",
+      playLink: "https://play.google.com/store/apps/details?id=tj.easyapps.uzwordsearch",
+      thumb: "https://play-lh.googleusercontent.com/xmg8KzrXS0p4gUIMx477ADddFeAfWdsiVe5mg8CVT8TpObadvwYeX_gYPovYlEsfkW6b",
+      shots: ["https://play-lh.googleusercontent.com/lmEACGlit3jsUsHUfFMSP7DxIpvXBID8pGNpNehYvcS4aAJNTN6HgIkwmROpVEg2SWA=w526-h296-rw", "https://play-lh.googleusercontent.com/qqbK_HjRp0Xz9Wn4map0UAOT3mCI_zm-z8hVqU7zphhsAfKuTi9uIqzIEl8t5Bc7AeE=w526-h296-rw"]
+    },
+    {
+      title: "So'z o'yini O'zbek o'yini",
+      category: "So'z",
+      desc: "Harflardan so‘z yaratish va krossvord uslubidagi jumboqlarni yechish.",
+      videoId: "DkFmtbxjvAw?feature=share",
+      playLink: "https://play.google.com/store/apps/details?id=com.oyin.krossvord.soz",
+      thumb: "https://play-lh.googleusercontent.com/vJ8Zyyv80CTS-yL2b8bE-N9QiXvb0uYwvwUEGE5Z7GzNib7hfOpaZIL6b7QEY9AFL_8L",
+      shots: ["https://play-lh.googleusercontent.com/--BHqaxmch5JyRZ5Vod5V2fSFfSZri7g1EZvQpiBwLAeuPyoR9_G2tyVLwbSeM7CIvj4=w5120-h2880-rw", "https://play-lh.googleusercontent.com/54IQ2rc3KEs2iVaAl8JHJY0teFqXtwlTbtU5eweBA1ed4dCwdua-Fe1-M_WPrBbHXOU=w5120-h2880-rw"]
+    },
+    {
+      title: "So'z Zanjiri: So'z O'yini",
+      category: "So'z",
+      desc: "So‘zlarni zanjir kabi ulab boradigan fikrlash o‘yini.",
+      videoId: "WrrZpOKeEF8?feature=share",
+      playLink: "https://play.google.com/store/apps/details?id=com.uzprog.wordchain",
+      thumb: "https://play-lh.googleusercontent.com/0ky6UoL5dtdZDE0mU4O2Yk6_B_s5P5ls_wbexHADgsZv_0SBFtHQ4Jxdg8PLiaHqs-Y3zetGWBS1xvYXIHBH",
+      shots: ["https://play-lh.googleusercontent.com/wN75OOu2BZHuj7elV5DDu4ALhphlnMzjSCGrLf8V35MnnbdZHGnnrJBPHkcoIXVJWfjG-GQiccuyuA8ev2Wmo9I=w5120-h2880-rw", "https://play-lh.googleusercontent.com/nw7kB2QudERvUwTB3atSmGz7h933qbUiwJnT-V6XNKMrSKnYcFTrlke6FSyZd9mhMfHo5PFnRdfzbO5Fh71W=w5120-h2880-rw"]
+    },
+    
+      
+  ];
+
+  const categories = ["Hammasi", "Avto", "So'z", "Quiz", "Runner", "App"];
+  const grid = document.getElementById('gamesGrid');
+  const searchBox = document.getElementById('searchBox');
+  const categoryBar = document.getElementById('categoryBar');
+
+  let activeCategory = 'Hammasi';
+  let query = '';
+
+  function renderCategories() {
+    categoryBar.innerHTML = categories.map(cat => `
+      <button class="chip ${cat === activeCategory ? 'active' : ''}" data-cat="${cat}">${cat}</button>
+    `).join('');
+
+    categoryBar.querySelectorAll('[data-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.cat;
+        renderCategories();
+        renderGames();
+      });
+    });
+  }
+
+  function renderGames() {
+    const filtered = games.filter(g => {
+      const matchCategory = activeCategory === 'Hammasi' || g.category === activeCategory;
+      const matchQuery = g.title.toLowerCase().includes(query.toLowerCase());
+      return matchCategory && matchQuery;
+    });
+
+    grid.innerHTML = filtered.map(game => `
+      <article class="game-card">
+        <div class="game-media">
+          <img src="${game.thumb}" alt="${game.title}">
+          <div class="play-badge">YouTube gameplay</div>
+        </div>
+
+        <div class="content">
+          <div class="topline">
+            <h2 class="name">${game.title}</h2>
+            <div class="tag">${game.category}</div>
+          </div>
+
+          <p class="desc">${game.desc}</p>
+
+          <div class="shots">
+            ${game.shots.map(s => `<img src="${s}" alt="${game.title} screenshot">`).join('')}
+          </div>
+
+          <div class="video-wrap">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/${game.videoId}?rel=0&modestbranding=1"
+              title="${game.title} video"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+
+          <div class="meta">
+            <div class="stars">★★★★★</div>
+            <div class="note">Oyin videolari YouTube gameplay ko‘rinishida qo‘yildi.</div>
+          </div>
+
+          <a class="play-link" href="${game.playLink}" target="_blank" rel="noopener">Play Marketga o‘tish</a>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  searchBox.addEventListener('input', (e) => {
+    query = e.target.value;
+    renderGames();
+  });
+
+  renderCategories();
+  renderGames();
+</script>
+</body>
+</html>
